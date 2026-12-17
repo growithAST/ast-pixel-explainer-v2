@@ -12,6 +12,6 @@ if len(x) < n + f: raise SystemExit(f"need {a.dur + a.fade:.2f} s of audio, got 
 k = np.linspace(0, np.pi / 2, f)[:, None]
 y = x[:n].copy(); y[:f] += x[n:n + f] * np.cos(k)          # the head stays whole (its opening hit); the tail rings out over it
 peak = np.abs(y).max(); y *= min(1.0, 0.84 / peak) if peak > 0.84 else 1.0          # keep about -1.5 dBFS
-subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-i", "-", "-c:a", "aac", "-b:a", "256k", a.out],
+subprocess.run(["ffmpeg", "-v", "error", "-y", "-f", "f32le", "-ac", "2", "-ar", str(SR), "-i", "-", "-af", "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000", "-c:a", "aac", "-b:a", "256k", a.out],
                input=y.astype(np.float32).tobytes(), check=True)
 print(f"loop audio: {a.dur:.3f} s, tail {a.fade:.2f} s folded into the head -> {a.out}")
