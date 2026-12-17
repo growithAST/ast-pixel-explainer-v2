@@ -24,7 +24,7 @@ Length: the 2D part is a 20 s 8-Bit Machines film (4 chapters), so the whole fil
 
 2. **The 2D film** in `my_film/twod/`:
    - Write `film.py` with the 8-Bit Machines recipe. Start from `$K/examples/escalator/film.py`, keeping its **top block**:
-     - it finds the bundled kit by itself (or `PIXELKIT=<folder>` if you keep the kit elsewhere);
+     - it finds the bundled kit in the usual skill folders (`~/.claude/skills`, `~/.gemini/skills`, `~/.agents/skills`, `~/.codex/skills`); anywhere else, run it with `PIXELKIT=$K/vendor/8bit-machines`;
      - `BPM` = the film's tempo (default music: pick one from the mood table; own song: the BPM `beats.py` measured);
      - `_pf.BAR = 8 * BEAT` puts the chapters on the music's bar grid;
      - `Hud.title` is switched off, so the title lives in the 3D hook.

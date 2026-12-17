@@ -37,6 +37,12 @@ if not a.refit:
     if dest.exists() and any(dest.iterdir()): raise SystemExit(f"{dest} is not empty (use --refit to update it)")
     shutil.copytree(SKILL / "template", dest, dirs_exist_ok=True)
 shutil.copy(twod / "silent.mp4", dest / "assets" / "engine2d.mp4")
+# VP9 copy: the browser that renders (Playwright's Chromium, e.g. in Colab / Linux) may not play H.264; VP9 plays everywhere.
+# Short keyframe interval so every seek lands fast. Without libvpx in ffmpeg the page keeps the MP4.
+webm = dest / "assets" / "engine2d.webm"
+vp9 = subprocess.run(["ffmpeg", "-v", "error", "-y", "-i", str(twod / "silent.mp4"), "-an", "-c:v", "libvpx-vp9", "-crf", "18", "-b:v", "0",
+                      "-g", "15", "-row-mt", "1", "-deadline", "good", "-cpu-used", "4", "-pix_fmt", "yuv420p", str(webm)]).returncode == 0
+if not vp9 and webm.exists(): webm.unlink()
 shutil.copy(twod / "events.json", dest / "sound" / "events.json")
 
 BEAT = 60 / a.bpm
@@ -63,6 +69,7 @@ def attr(el_id, name, val):
     global h
     h, n = re.subn(rf'(id="{el_id}"[^>]*?{name}=")[^"]*(")', rf"\g<1>{val}\g<2>", h); assert n == 1, (el_id, name)
 for el in ("root", "gl", "ui", "music"): attr(el, "data-duration", f4(DUR))
+h = re.sub(r'(id="v2d"[^>]*?src=")[^"]*(")', r"\g<1>assets/engine2d." + ("webm" if vp9 else "mp4") + r"\g<2>", h)
 attr("v2d", "data-start", f4(clip_start)); attr("v2d", "data-duration", f4(clip_dur)); attr("v2d", "data-media-start", f4(clip_media))
 h = re.sub(r"END = [0-9.]+;", f"END = {f4(DUR)};", h)
 lines = [x.strip().upper() for x in a.title.split("|")]

@@ -12,7 +12,7 @@ How a frame is made (every frame is a pure function of time t):
   <video class="clip"> is seeked to t - data-start + data-media-start,
   window.__timelines.main (GSAP) is seeked to t, then the page gets an "hf-seek" event with {time: t}.
 """
-import argparse, functools, http.server, json, shutil, subprocess, sys, threading
+import os, argparse, functools, http.server, json, shutil, subprocess, sys, threading
 from pathlib import Path
 
 SEEK_JS = r"""
@@ -23,12 +23,15 @@ async (t) => {
     el.style.visibility = on ? 'visible' : 'hidden';
     if (el.tagName === 'VIDEO' && on) {
       const want = Math.max(0, t - s + parseFloat(el.dataset.mediaStart || 0));
-      if (Math.abs(el.currentTime - want) > 1e-4) {
+      const fps = parseFloat(el.dataset.fps || 30), f = Math.floor(want * fps + 1e-3);
+      if (el._pbFrame !== f && Math.abs(el.currentTime - (f + 0.5) / fps) > 1e-4) {                       // a 30 fps clip in a 60 fps film: every other frame needs no seek
+        el._pbFrame = f;
         await new Promise(r => {
           let done = false; const fin = () => { if (!done) { done = true; r(); } };
-          if (el.requestVideoFrameCallback) el.requestVideoFrameCallback(() => fin());   // wait until the new frame is on screen
-          else el.addEventListener('seeked', fin, { once: true });
-          setTimeout(fin, 3000); el.currentTime = want;
+          el.addEventListener('seeked', () => {      // seeked = decoded; then give the compositor up to 150 ms to show it
+            if (el.requestVideoFrameCallback) { el.requestVideoFrameCallback(() => fin()); setTimeout(fin, 150); } else fin();
+          }, { once: true });
+          setTimeout(fin, 3000); el.currentTime = (f + 0.5) / fps;   // aim at the middle of the source frame
         });
       }
     }
@@ -96,6 +99,8 @@ def serve(folder):
 
 def launch(p):
     args = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist", "--autoplay-policy=no-user-gesture-required"]
+    if os.environ.get("PB_BROWSER") == "chrome":          # force the installed Google Chrome
+        return p.chromium.launch(channel="chrome", args=args)
     try:
         return p.chromium.launch(args=args)
     except Exception as e1:            # no Playwright Chromium downloaded: use the installed Google Chrome

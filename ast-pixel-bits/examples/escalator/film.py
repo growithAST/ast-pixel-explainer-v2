@@ -8,9 +8,13 @@ Run:  python3 film.py check | stills | all --out final.mp4
 """
 import math, os, sys
 _HERE = os.path.dirname(os.path.abspath(__file__))
-for _k in (os.environ.get('PIXELKIT', ''), os.path.join(_HERE, '..', '..', 'vendor', '8bit-machines'), os.path.join(_HERE, 'vendor', '8bit-machines')):
+_H = os.path.expanduser('~')
+for _k in [os.environ.get('PIXELKIT', ''), os.path.join(_HERE, '..', '..', 'vendor', '8bit-machines')] + \
+          [os.path.join(_H, d, 'skills', 'ast-pixel-bits', 'vendor', '8bit-machines') for d in ('.claude', '.gemini', '.agents', '.codex')]:
     if _k and os.path.isdir(os.path.join(_k, 'scripts', 'pixelkit')):
         sys.path.insert(0, os.path.join(_k, 'scripts')); break
+else:
+    sys.exit("8-Bit Machines not found: set PIXELKIT=<the ast-pixel-bits folder>/vendor/8bit-machines")
 from pixelkit import *
 import pixelkit.film as _pf
 import pixelkit.hud as _hud
