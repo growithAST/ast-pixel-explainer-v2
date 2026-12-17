@@ -1,0 +1,18 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=1080,height=1920">
+<style>
+@font-face{font-family:pixel;src:url(assets/fonts/PressStart2P-Regular.ttf)}
+body,#root,canvas{margin:0;width:1080px;height:1920px;overflow:hidden;background:#11182b}
+</style><script src="assets/gsap.min.js"></script></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="@DUR@" data-width="1080" data-height="1920">
+<canvas id="frame" class="clip" data-track-index="1" data-track-kind="graphics" data-start="0" data-duration="@DUR@" width="1080" height="1920"></canvas>
+<audio id="music" class="clip" data-start="0" data-duration="@DUR@" data-track-index="2" data-volume="1" src="@AUDIO@"></audio></div>
+<script>
+window.FILM=@FILM@;
+window.__timelines={main:gsap.timeline({paused:true}).to({},{duration:FILM.DUR})};
+window.VH_SCENES=FILM.shots.map(([b,name],i)=>({name,t0:b*60/FILM.bpm,t1:(FILM.shots[i+1]?.[0]??FILM.beats)*60/FILM.bpm}));
+window.__hf=window.__hf||{};window.__hf.buildReady=window.__hf.buildReady||{};
+window.__hf.buildReady.scene=Promise.all([import('./assets/scene.js'),document.fonts.load('36px pixel')]).then(([m])=>{
+ window.renderOut=window.__render=m.draw;window.addEventListener('hf-seek',e=>m.draw(e.detail.time));m.draw(0);window.READY=true;
+});
+</script></body></html>

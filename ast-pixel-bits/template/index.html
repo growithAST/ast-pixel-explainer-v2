@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080, height=1920">
+<!-- ast-pixel-bits film (9:16, 60 fps): 3D intro (assets/scene.js) -> 2D 8-bit chapters (assets/engine2d.mp4,
+     made with the 8-Bit Machines skill by TechCM) -> 3D outro. Timing: assets/timeline.js. Every number on the
+     clips below is written by scripts/new_film.py; run it again instead of editing them by hand. -->
+<script src="assets/gsap.min.js"></script>
+<style>
+@font-face { font-family: "PS2P"; src: url("assets/fonts/PressStart2P-Regular.ttf") format("truetype"); font-display: block; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #161a3a; }
+#root { position: relative; width: 1080px; height: 1920px; overflow: hidden; background: #161a3a; font-family: "PS2P", monospace; }
+#v2d { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 0; image-rendering: pixelated; }
+#three { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 1; }
+#gl { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; image-rendering: pixelated; }
+#ui { position: absolute; left: 0; top: 0; width: 1080px; height: 1920px; z-index: 2; }
+.title { position: absolute; left: 0; top: 330px; width: 1080px; z-index: 5; display: flex; justify-content: center; }
+.card { background: #0a0b1c; border: 6px solid #f4f4ff; box-shadow: 0 8px 0 #0a0b1c; color: #f4f4ff; line-height: 1.4; text-align: center; padding: 26px 34px 20px; }
+.card .y { color: #ffd23c; }
+.sub { position: absolute; left: 0; top: 640px; width: 1080px; z-index: 6; display: flex; justify-content: center; }
+.strip { background: #0a0b1c; border: 4px solid #f4f4ff; padding: 16px 24px 12px; font-size: 30px; line-height: 1.45; text-align: center; color: #f4f4ff; }
+.strip .y { color: #ffd23c; }
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-duration="28.2353" data-width="1080" data-height="1920">
+  <video id="v2d" class="clip" src="assets/engine2d.mp4" muted playsinline data-start="6.7279" data-duration="14.4485" data-media-start="3.1985" data-track-index="0"></video>
+  <div id="three">
+    <canvas id="gl" class="clip" data-start="0" data-duration="28.2353" data-track-index="1" width="180" height="320"></canvas>
+    <canvas id="ui" class="clip" data-start="0" data-duration="28.2353" data-track-index="2" width="1080" height="1920"></canvas>
+  </div>
+  <div id="t_hook" class="clip title" data-start="0.2" data-duration="2.9" data-track-index="3" data-track-kind="graphics"><div class="card" style="font-size:46px">HOW DO CAR<br><span class="y">ENGINE PISTONS</span><br>WORK?</div></div>
+  <div id="s_hook" class="clip sub" data-start="0.5" data-duration="2.6" data-track-index="4" data-track-kind="graphics"><div class="strip">AT 6,000 RPM:<br><span class="y">200 BANGS A SECOND</span></div></div>
+  <!-- LINE-ONLY --><div id="t_floor" class="clip title" data-start="25.37" data-duration="2.2" data-track-index="3" data-track-kind="graphics"><div class="card" style="font-size:50px">NOW...<br><span class="y">FLOOR IT</span></div></div>
+  <audio id="music" class="clip" src="assets/audio/soundtrack.m4a" data-start="0" data-duration="28.2353" data-track-index="10" data-volume="1"></audio>
+</div>
+<script src="assets/timeline.js"></script>
+<script type="importmap">{ "imports": { "three": "./assets/three.module.js", "three/addons/": "./assets/jsm/", "postprocessing": "./assets/jsm/postprocessing.module.js" } }</script>
+<script type="module" src="assets/scene.js"></script>
+<script>
+  // Cards: pop in with a small overshoot, letters type in at ~26 a second, snap out at the end of their clip.
+  window.__timelines = window.__timelines || {};
+  const tl = gsap.timeline({ paused: true }), END = 28.2353;
+  document.querySelectorAll(".title, .sub").forEach((clip) => {
+    const s = parseFloat(clip.dataset.start), d = parseFloat(clip.dataset.duration);
+    const el = clip.querySelector(".card, .strip");
+    tl.fromTo(el, { opacity: 0, scale: 0.6 }, { opacity: 1, scale: 1, duration: 0.18, ease: "back.out(2)" }, s);
+    const chars = [];
+    const walk = (n) => { [...n.childNodes].forEach((c) => { if (c.nodeType === 3) { const f = document.createDocumentFragment();
+      [...c.textContent].forEach((ch) => { const sp = document.createElement("span"); sp.textContent = ch; sp.style.opacity = 0; f.appendChild(sp); if (ch.trim()) chars.push(sp); }); c.replaceWith(f); } else walk(c); }); };
+    walk(el); chars.forEach((sp, i) => tl.set(sp, { opacity: 1 }, s + 0.05 + i / 26));
+    tl.to(el, { scale: 0.85, opacity: 0, duration: 0.08, ease: "power1.in" }, s + d - 0.09);
+  });
+  tl.to({}, { duration: END }, 0);
+  window.__timelines["main"] = tl;
+</script>
+</body>
+</html>

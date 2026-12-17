@@ -1,0 +1,9 @@
+8-Bit Machines - a skill created by TechCM (TechCM Creative).
+
+Copyright (c) 2026 TechCM.
+
+Permission is granted to use this skill to make videos, including commercial and monetized videos, and to share the
+unmodified skill with this notice intact. The glyph bitmaps in assets/font8.json are derived from Press Start 2P and
+remain under the SIL Open Font License 1.1 (see licenses/OFL-1.1-PressStart2P.txt).
+
+The skill is provided "as is", without warranty of any kind.

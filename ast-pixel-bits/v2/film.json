@@ -1,0 +1,147 @@
+{
+  "bpm": 136,
+  "beats": 64,
+  "width": 360,
+  "shots": [
+    [
+      0,
+      "Track"
+    ],
+    [
+      6.4,
+      "Under the skin"
+    ],
+    [
+      11,
+      "Engine bay"
+    ],
+    [
+      16,
+      "Four pistons"
+    ],
+    [
+      24,
+      "Power stroke"
+    ],
+    [
+      26,
+      "Exhaust"
+    ],
+    [
+      28,
+      "Intake"
+    ],
+    [
+      30,
+      "Compression"
+    ],
+    [
+      32,
+      "Firing order"
+    ],
+    [
+      40,
+      "Crankshaft"
+    ],
+    [
+      48,
+      "Back in the car"
+    ],
+    [
+      55,
+      "Acceleration"
+    ]
+  ],
+  "impacts": [
+    [
+      16,
+      "blast",
+      0.84
+    ],
+    [
+      18,
+      "blast",
+      0.84
+    ],
+    [
+      20,
+      "blast",
+      0.84
+    ],
+    [
+      22,
+      "blast",
+      0.84
+    ],
+    [
+      24,
+      "blast",
+      1.2
+    ],
+    [
+      26,
+      "blast",
+      0.84
+    ],
+    [
+      28,
+      "blast",
+      0.84
+    ],
+    [
+      30,
+      "blast",
+      0.84
+    ],
+    [
+      32,
+      "blast",
+      0.63
+    ],
+    [
+      33,
+      "blast",
+      0.63
+    ],
+    [
+      34,
+      "blast",
+      0.63
+    ],
+    [
+      35,
+      "blast",
+      0.63
+    ],
+    [
+      36,
+      "blast",
+      0.63
+    ],
+    [
+      37,
+      "blast",
+      0.63
+    ],
+    [
+      38,
+      "blast",
+      0.63
+    ],
+    [
+      39,
+      "blast",
+      0.63
+    ],
+    [
+      26,
+      "out",
+      1
+    ],
+    [
+      28,
+      "in",
+      1
+    ]
+  ]
+}
